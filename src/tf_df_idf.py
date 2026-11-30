@@ -54,5 +54,3 @@ def main():
         json.dump({"tf": tf, "df": df, "idf": idf}, f, indent=2)
 
 
-if __name__ == "__main__":
-    main()
