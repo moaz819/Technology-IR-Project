@@ -1,15 +1,10 @@
-"""
-Validates output/positional_index.txt against the Technology
-"Positional Index (expected)" table copied from the official PDF (page 11).
 
-Run AFTER positional_index.py:   python validate_index.py
-"""
 import sys
 from pathlib import Path
 
-GENERATED_FILE = Path(__file__).resolve().parent / "output" / "positional_index.txt"
+GENERATED_FILE = Path(__file__).resolve().parent.parent / "results" / "positional_index.txt"
 
-# Copied exactly from the PDF (Technology version, Part 2)
+
 EXPECTED_FROM_PDF = """
 analysis d3: 5
 analytics d8: 5
@@ -42,7 +37,7 @@ uses d7: 3
 
 
 def parse(text):
-    """'machine d1: 1; d5: 1, 3, 9' -> {'machine': {'d1': [1], 'd5': [1, 3, 9]}}"""
+
     index = {}
     for line in text.strip().splitlines():
         term, rest = line.strip().split(" ", 1)
@@ -74,7 +69,7 @@ def main():
                   f"\n   generated: {generated[term]}")
             problems += 1
 
-    # Alphabetical order check of the file itself
+
     file_terms = [l.split(" ", 1)[0] for l in
                   GENERATED_FILE.read_text(encoding="utf-8").strip().splitlines()]
     if file_terms != sorted(file_terms):
