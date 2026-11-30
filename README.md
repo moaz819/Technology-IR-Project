@@ -1,82 +1,157 @@
-# Technology-IR-Project
+# Technology Information Retrieval Project
 
-Information Storage and Retrieval project — Technology version, implemented with Python and PySpark.
+An Information Storage and Retrieval project developed using Python and Apache PySpark. The project implements text preprocessing, positional indexing, TF-IDF weighting, Boolean and phrase queries, and document similarity ranking, with an interactive desktop GUI.
 
-## Project structure
+## Project Structure
 
 ```text
 Technology-IR-Project/
+│
 ├── data/
 │   ├── d1.txt
 │   ├── d2.txt
-│   ├── d3.txt
-│   ├── d4.txt
-│   ├── d5.txt
-│   ├── d6.txt
-│   ├── d7.txt
-│   ├── d8.txt
-│   ├── d9.txt
+│   ├── ...
 │   └── d10.txt
+│
 ├── src/
 │   ├── dataset_processing.py
 │   ├── positional_index.py
-│   ├── statistics.py
+│   ├── validate_index.py
+│   ├── tf_df_idf.py
 │   ├── weighting.py
 │   ├── queries.py
 │   └── similarity_ranking.py
+│
+├── gui/
+│   └── app.py
+│
 ├── results/
-│   └── .gitkeep
 ├── main.py
 ├── requirements.txt
 ├── README.md
 └── .gitignore
 ```
 
+## Technologies Used
+
+- Python 3.10
+- Apache PySpark 4.0.1
+- CustomTkinter
+- Java JDK
+- JSON
+
 ## Requirements
 
-- Python
-- Java JDK (required by Spark)
+- Python 3.10
+- Java JDK compatible with your Spark installation
 - PySpark
+- CustomTkinter
 
-## Setup (Windows PowerShell)
+## Installation
 
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-```
-
-## Run
+Install the required dependencies:
 
 ```powershell
-python main.py
+py -3.10 -m pip install -r requirements.txt
 ```
 
-## Dataset and calculation conventions
+## Running the Project
 
-- The `data/` directory contains the ten supplied Technology documents.
-- Convert terms to lowercase and tokenize on whitespace.
-- Token positions start at 1 in each document.
-- Number of documents: `N = 10`.
-- `IDF(t) = log10(N / DF(t))`.
-- Weighted TF for a nonzero term frequency: `1 + log10(TF)`.
-- `TF-IDF = Weighted TF * IDF`.
-- Use L2 normalization for document and query vectors.
+### 1. Run the Complete Pipeline
 
-## Required queries
+Configure the Python interpreter used by PySpark:
 
-- Phrase query: `machine learning`
-- Phrase query: `data science`
-- Boolean query: `machine learning AND data science`
-- Boolean query: `machine learning AND NOT data science`
+```powershell
+$env:PYSPARK_PYTHON = (py -3.10 -c "import sys; print(sys.executable)")
+$env:PYSPARK_DRIVER_PYTHON = $env:PYSPARK_PYTHON
+```
 
-## Team responsibilities
+Run the pipeline:
 
-1. `dataset_processing.py` — dataset loading and tokenization.
-2. `positional_index.py` — Spark positional index.
-3. `statistics.py` — TF, DF, and IDF.
-4. `weighting.py` — TF-IDF and normalization.
-5. `queries.py` — phrase and Boolean query processing.
-6. `similarity_ranking.py` — similarity scores and ranking.
+```powershell
+py -3.10 main.py
+```
 
-The source files are starter modules; implementation will be added in the corresponding project stages.
+### 2. Launch the Desktop GUI
+
+```powershell
+py -3.10 .\gui\app.py
+```
+
+## GUI Features
+
+The desktop application provides the following pages:
+
+- **Dashboard:** Project overview and statistics.
+- **Run Pipeline:** Execute the complete processing pipeline and view execution logs.
+- **Search:** Perform phrase and Boolean searches and view ranked documents.
+- **Index Explorer:** Explore indexed terms, document frequency, and token positions.
+- **TF-IDF Analysis:** Explore TF, weighted TF, DF, IDF, TF-IDF, and normalized matrices.
+- **Document Viewer:** View the original text of the ten documents.
+- **About:** Project information.
+
+## Processing Pipeline
+
+The project performs the following operations:
+
+1. Dataset loading and text tokenization.
+2. Positional index construction using Apache Spark.
+3. Positional index validation.
+4. Term Frequency (TF), Document Frequency (DF), and Inverse Document Frequency (IDF) calculation.
+5. TF weighting and TF-IDF calculation.
+6. Document vector normalization.
+7. Phrase and Boolean query processing.
+8. Cosine similarity calculation and document ranking.
+
+## Calculation Conventions
+
+- Convert all terms to lowercase.
+- Tokenize documents using whitespace.
+- Token positions start at 1.
+- Total number of documents: N = 10.
+- IDF(t) = log10(N / DF(t)).
+- Weighted TF = 1 + log10(TF), for nonzero TF.
+- TF-IDF = Weighted TF × IDF.
+- L2 normalization is used for document and query vectors.
+
+## Required Queries
+
+The project supports the following required queries:
+
+- `machine learning`
+- `data science`
+- `machine learning AND data science`
+- `machine learning AND NOT data science`
+
+## Generated Results
+
+The pipeline generates JSON and TXT files inside the `results/` directory, including:
+
+- Tokenized documents.
+- Positional index.
+- TF and weighted TF matrices.
+- DF and IDF values.
+- TF-IDF matrix.
+- Normalized document vectors.
+- Query results.
+- Similarity ranking results.
+
+Generated result files are excluded from Git tracking, while the `results/.gitkeep` file preserves the directory.
+
+## Team Responsibilities
+
+The project is divided into six main implementation areas:
+
+1. Dataset Processing and Tokenization.
+2. Positional Index Construction.
+3. TF, DF, and IDF Calculation.
+4. TF-IDF Weighting and Normalization.
+5. Phrase and Boolean Query Processing.
+6. Similarity Calculation and Document Ranking.
+
+---
+
+**Course:** Information Storage and Retrieval
+**Dataset:** Technology
+**Documents:** 10
+**Implementation:** Python and Apache PySpark

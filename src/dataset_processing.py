@@ -1,53 +1,48 @@
-"""Load and tokenize the Technology document collection."""
-"""
-Member 1 - Dataset Processing (Technology version)
-1) Creates d1.txt ... d10.txt in ./dataset
-2) Reads them back and tokenizes: lowercase + split on whitespace
-3) Writes tokens.json (doc -> list of tokens) and tokens.txt (doc, position, token)
-Positions are 1-based and count every token left to right.
-"""
-import os, json
+import json
+from pathlib import Path
 
-DOCS = {
-    "d1":  "machine learning",
-    "d2":  "machine learning improves data processing",
-    "d3":  "data science tools support analysis",
-    "d4":  "artificial intelligence powers smart systems",
-    "d5":  "machine learning machine models support data science and machine learning",
-    "d6":  "cloud computing supports data storage",
-    "d7":  "artificial intelligence uses machine learning models",
-    "d8":  "data science explores data analytics through research computing systems",
-    "d9":  "cloud computing cloud storage supports data systems",
-    "d10": "machine learning models improve machine learning applications research data systems",
-}
-OUT = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(OUT, "data")
-
-def create_files():
-    os.makedirs(DATA, exist_ok=True)
-    for d, text in DOCS.items():
-        with open(os.path.join(DATA, d + ".txt"), "w", encoding="utf-8") as f:
-            f.write(text + "\n")
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+DATA_DIR = PROJECT_DIR / "data"
+RESULTS_DIR = PROJECT_DIR / "results"
 
 def tokenize(text):
-    return text.lower().split()          # whitespace tokenization
+    return text.lower().split()
 
-def load_tokens():
-    tokens = {}
-    for i in range(1, 11):
-        name = f"d{i}"
-        with open(os.path.join(DATA, name + ".txt"), encoding="utf-8") as f:
-            tokens[name] = tokenize(f.read())
-    return tokens
+def process_dataset():
+    if not DATA_DIR.exists():
+        raise FileNotFoundError(f"Dataset directory not found: {DATA_DIR}")
+
+    documents = {}
+
+    for file in sorted(DATA_DIR.glob("d*.txt")):
+        document_id = file.stem
+
+        with open(file, "r", encoding="utf-8") as f:
+            text = f.read()
+
+        documents[document_id] = tokenize(text)
+
+    if len(documents) != 10:
+        raise ValueError(f"Expected 10 documents, found {len(documents)}")
+
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+
+    tokens_json = RESULTS_DIR / "tokens.json"
+    tokens_txt = RESULTS_DIR / "tokens.txt"
+
+    with open(tokens_json, "w", encoding="utf-8") as f:
+        json.dump(documents, f, indent=4, ensure_ascii=False)
+
+    with open(tokens_txt, "w", encoding="utf-8") as f:
+        for document_id, tokens in documents.items():
+            for position, token in enumerate(tokens, start=1):
+                f.write(f"{document_id}\t{position}\t{token}\n")
+
+    print(f"Processed documents: {len(documents)}")
+    print(f"Tokens JSON saved to: {tokens_json}")
+    print(f"Tokens TXT saved to: {tokens_txt}")
+
+    return documents
 
 if __name__ == "__main__":
-    create_files()
-    tokens = load_tokens()
-    with open(os.path.join(OUT, "tokens.json"), "w") as f:
-        json.dump(tokens, f, indent=2)
-    with open(os.path.join(OUT, "tokens.txt"), "w") as f:
-        for d, toks in tokens.items():
-            for pos, t in enumerate(toks, start=1):
-                f.write(f"{d}\t{pos}\t{t}\n")
-    for d, toks in tokens.items():
-        print(d, len(toks), toks)
+    process_dataset()

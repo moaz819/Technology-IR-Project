@@ -12,7 +12,7 @@ PositionalIndex = Mapping[str, Mapping[str, Iterable[int]]]
 
 SRC_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = SRC_DIR.parent
-DEFAULT_INDEX_PATH = SRC_DIR / "output" / "positional_index.json"
+DEFAULT_INDEX_PATH = PROJECT_DIR / "results" / "positional_index.json"
 RESULTS_DIR = PROJECT_DIR / "results"
 
 REQUIRED_QUERIES = [
@@ -107,18 +107,10 @@ def boolean_and_not(index: PositionalIndex, phrase1: str, phrase2: str) -> List[
 
 def load_positional_index(index_path: str | Path | None = None) -> dict:
     if index_path is None:
-        candidates = [
-            DEFAULT_INDEX_PATH,
-            RESULTS_DIR / "positional_index.json",
-            SRC_DIR / "positional_index.json",
-        ]
-        for candidate in candidates:
-            if candidate.is_file():
-                index_path = candidate
-                break
-        else:
+        index_path = DEFAULT_INDEX_PATH
+        if not index_path.is_file():
             raise FileNotFoundError(
-                f"Positional index not found: {DEFAULT_INDEX_PATH}\n"
+                f"Positional index not found: {index_path}\n"
                 "Run src/positional_index.py first to generate it."
             )
     else:
